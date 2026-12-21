@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: LimitLab
+    orgId: 1
+    folder: LimitLab
+    type: file
+    disableDeletion: false
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

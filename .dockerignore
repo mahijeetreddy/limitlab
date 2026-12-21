@@ -1,0 +1,9 @@
+.git
+.gocache
+.playwright-browsers
+web
+docs
+deploy
+load
+*.exe
+*.prof

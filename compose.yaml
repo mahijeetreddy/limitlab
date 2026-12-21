@@ -1,0 +1,70 @@
+name: limitlab
+x-backend: &backend
+  build: .
+  environment: &backend-env
+    HTTP_ADDR: ":8080"
+    BACKEND: redis
+    REDIS_ADDR: redis:6379
+    REDIS_PASSWORD: ${LIMITLAB_REDIS_PASSWORD:?Set LIMITLAB_REDIS_PASSWORD in .env}
+    ALGORITHM: token-bucket
+    CAPACITY: "10"
+    REFILL_RATE: "2"
+    WINDOW: 10s
+    OP_TIMEOUT: 250ms
+    FAIL_OPEN: "false"
+    DEMO_MODE: "true"
+    DEMO_LOCAL_PROXY: "true"
+    DEMO_REPLICAS: "3"
+  depends_on:
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+    interval: 15s
+    timeout: 3s
+    retries: 3
+services:
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${LIMITLAB_REDIS_PASSWORD:?Set LIMITLAB_REDIS_PASSWORD in .env}"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${LIMITLAB_REDIS_PASSWORD:?Set LIMITLAB_REDIS_PASSWORD in .env}", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+  backend1:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend1
+  backend2:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend2
+  backend3:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend3
+  web:
+    build: ./web
+    ports: ["127.0.0.1:8088:8080"]
+    depends_on: [backend1, backend2, backend3]
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${LIMITLAB_GRAFANA_PASSWORD:?Set LIMITLAB_GRAFANA_PASSWORD in .env}
+    volumes:
+      - ./deploy/grafana:/etc/grafana/provisioning:ro
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+volumes:
+  redis-data:

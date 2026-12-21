@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: limitlab-config
+  namespace: limitlab
+data:
+  BACKEND: redis
+  REDIS_ADDR: redis:6379
+  ALGORITHM: token-bucket
+  CAPACITY: "10"
+  REFILL_RATE: "2"
+  WINDOW: 10s
+  OP_TIMEOUT: 250ms
+  FAIL_OPEN: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-nginx
+  namespace: limitlab
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      server_name _;
+      root /usr/share/nginx/html;
+      index index.html;
+      location /api/ { proxy_pass http://backend:8080; proxy_set_header Host $host; }
+      location /health { proxy_pass http://backend:8080; }
+      location /ready { proxy_pass http://backend:8080; }
+      location / { try_files $uri $uri/ /index.html; }
+    }

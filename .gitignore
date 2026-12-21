@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+*.exe
+*.test
+*.prof
+coverage.out
+.DS_Store
+.gocache/
+.playwright-browsers/
+web/test-results/
+web/playwright-report/
