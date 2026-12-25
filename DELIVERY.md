@@ -34,7 +34,7 @@ The dashboard and observability ports bind to host loopback only. Demo administr
 ## Verification
 
 - Go unit, API, concurrency, and configuration tests passed; vet passed. A Linux container run of `go test -race ./...` with real Redis integration passed.
-- Frontend lint, one component test, build, and one Playwright browser test against the rebuilt Compose application passed.
+- Frontend formatting, lint, component test, build, and Playwright browser test against the rebuilt Compose application passed. The latest local review also passed Go tests, vet, Linux race detection with Redis integration, Nginx syntax, and Compose readiness.
 - Three-replica quota test: 30 requests for one client produced 10 accepted and 20 rejected with Redis, versus 30 accepted with independent memory state.
 - Stopping one backend preserved the shared quota. Stopping Redis caused readiness 503 and fail-closed 503; fail-open allowed requests; restarting Redis restored readiness and successful requests.
 - Prometheus saw all three backends; Grafana health and the provisioned dashboard were verified before the final credential rotation. Compose was recreated with random local credentials and the dashboard browser test still passed.
@@ -43,7 +43,7 @@ The dashboard and observability ports bind to host loopback only. Demo administr
 
 ## Important decisions and limits
 
-The Redis script makes one quota decision atomically, avoiding oversubscription from independent replica state. Redis server time prevents replica clock differences from changing refill behavior. Timed-out mutations are not automatically retried because their outcome is unknown. The configured fail policy chooses availability or quota enforcement during an outage. The demo proxy is isolated on loopback; it has no production identity or authorization system. Only token bucket has distributed state. HPA scaling could not be evaluated without metrics-server. GitHub Actions has not run remotely. A license has not been applied.
+The Redis script makes one quota decision atomically, avoiding oversubscription from independent replica state. Redis server time prevents replica clock differences from changing refill behavior. Timed-out mutations and protected proxy requests are not automatically retried because their outcome is unknown. The configured fail policy chooses availability or quota enforcement during an outage. The demo proxy is isolated on loopback; it has no production identity or authorization system. Only token bucket has distributed state. HPA scaling could not be evaluated without metrics-server. The initial private GitHub Actions run passed; the current review fixes remain local. A license has not been applied.
 
 ## Study topics
 
@@ -71,5 +71,5 @@ Read `LEARNINGS.md` and `DECISIONS.md`, then trace one request from `internal/ht
 - The authenticated GitHub owner is `mahijeetreddy`; the module path is `github.com/mahijeetreddy/limitlab`.
 - Choose and approve an open-source license; MIT is a simple recommendation for this portfolio project. No license file has been added.
 - Review the tracked files and screenshots; keep `.env`, profiles, test artifacts, and caches untracked.
-- Publish the repository only after explicit approval. Then inspect the first GitHub Actions run and fix any environment-specific failures.
+- The repository is private at `https://github.com/mahijeetreddy/limitlab`; its initial GitHub Actions run passed. Review and push later changes only with explicit approval. Decide on a license before considering public release.
 - Avoid exposing demo administration to the public internet. Add authentication, trusted identity, and TLS before any public deployment.

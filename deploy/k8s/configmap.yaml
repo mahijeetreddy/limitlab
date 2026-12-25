@@ -25,6 +25,7 @@ data:
       server_name _;
       root /usr/share/nginx/html;
       index index.html;
+      location = /api/resource { proxy_pass http://backend:8080/api/resource; proxy_next_upstream off; proxy_set_header Host $host; }
       location /api/ { proxy_pass http://backend:8080; proxy_set_header Host $host; }
       location /health { proxy_pass http://backend:8080; }
       location /ready { proxy_pass http://backend:8080; }

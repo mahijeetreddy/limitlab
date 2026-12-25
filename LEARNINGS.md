@@ -16,6 +16,8 @@ Separate Redis reads and writes would allow two replicas to approve the same las
 
 Context deadlines bound Redis latency. A timeout does not prove a mutation failed, so retrying it can spend two tokens. The circuit breaker avoids repeated waits during an outage and retries after a cooldown. Fail-open favors availability; fail-closed favors quota enforcement. `/health` checks process liveness; `/ready` checks the active Redis dependency.
 
+The same uncertain-outcome rule applies at the reverse proxy: retrying a protected GET after an upstream failure can consume another token. Request cancellation should not count as a Redis outage in the circuit breaker. A sliding counter can remain full past a window boundary because the previous window still has fractional weight, so its `Retry-After` must account for that interval.
+
 ## Observability
 
 Structured `slog` JSON messages carry request IDs, paths, status, and duration. Prometheus counters use bounded outcome labels; adding client IDs as labels would cause high cardinality. The HTTP duration histogram yields latency distributions; Redis metrics track operation count, errors, elapsed time, and circuit state. Browser-observed p50/p95/p99 values are session samples, not server-side measurements.

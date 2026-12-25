@@ -1,1 +1,152 @@
-.algorithmPanel{margin-top:20px}.algoDesc{font-size:12px;line-height:1.6;color:#99a9c1;margin:17px 0 23px}.algoLayout{display:grid;grid-template-columns:1fr 240px;gap:25px}.algoVisual{border:1px solid #34435d;background:#111b2e;border-radius:11px;padding:20px}.algoVisualHead{display:flex;justify-content:space-between;color:#aabbd2;font-size:12px}.algoVisualHead strong{color:#dbecff}.algoTrack{height:10px;background:#283650;border-radius:50px;margin:17px 0;overflow:hidden}.algoTrack>div{height:100%;background:linear-gradient(90deg,#8e85fa,#5ce2bd);border-radius:50px;transition:width .12s}.algoSlots{display:flex;gap:5px;margin-bottom:19px;min-height:15px}.algoSlots span{width:10px;height:10px;border-radius:3px;background:#33425d}.algoSlots span.filled{background:#8e85fa;box-shadow:0 0 8px #8e85fa77}.algoTimeline{height:39px;border-bottom:1px solid #56667f;position:relative;margin-bottom:8px;background:repeating-linear-gradient(90deg,transparent 0,transparent 24%,#283650 24%,#283650 25%)}.algoTimeline span{width:5px;height:22px;position:absolute;bottom:0;background:#76d9bf;border-radius:3px 3px 0 0}.algoVisual small{font-size:8px;color:#7185a2;letter-spacing:1.2px}.algoRight{display:flex;flex-direction:column;justify-content:space-between}.algoNumbers{display:flex;gap:9px}.algoNumbers>div{flex:1;border:1px solid #34435d;border-radius:9px;padding:13px;background:#111b2e}.algoNumbers strong{display:block;font-size:24px;color:#69e5ba}.algoNumbers>div:nth-child(2) strong{color:#ffad7c}.algoNumbers span{font-size:8px;letter-spacing:1px;color:#879ab4}.algoLast{font-size:12px;color:#68e3ba}.algoLast.rejected{color:#ffac7c}.algoButtons{display:flex;gap:7px}.algoButtons button{border:1px solid #7267d8;background:#7668e9;color:#fff;border-radius:8px;padding:10px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}.algoButtons button:first-child{flex:1}.algoButtons button:last-child{background:#283652;border-color:#3d4e6c}@media(max-width:700px){.algoLayout{grid-template-columns:1fr}.algoRight{gap:16px}}
+.algorithmPanel {
+  margin-top: 20px;
+}
+.algoDesc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #99a9c1;
+  margin: 17px 0 23px;
+}
+.algoLayout {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 25px;
+}
+.algoVisual {
+  border: 1px solid #34435d;
+  background: #111b2e;
+  border-radius: 11px;
+  padding: 20px;
+}
+.algoVisualHead {
+  display: flex;
+  justify-content: space-between;
+  color: #aabbd2;
+  font-size: 12px;
+}
+.algoVisualHead strong {
+  color: #dbecff;
+}
+.algoTrack {
+  height: 10px;
+  background: #283650;
+  border-radius: 50px;
+  margin: 17px 0;
+  overflow: hidden;
+}
+.algoTrack > div {
+  height: 100%;
+  background: linear-gradient(90deg, #8e85fa, #5ce2bd);
+  border-radius: 50px;
+  transition: width 0.12s;
+}
+.algoSlots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 19px;
+  min-height: 15px;
+}
+.algoSlots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #33425d;
+}
+.algoSlots span.filled {
+  background: #8e85fa;
+  box-shadow: 0 0 8px #8e85fa77;
+}
+.algoTimeline {
+  height: 39px;
+  border-bottom: 1px solid #56667f;
+  position: relative;
+  margin-bottom: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 24%,
+    #283650 24%,
+    #283650 25%
+  );
+}
+.algoTimeline span {
+  width: 5px;
+  height: 22px;
+  position: absolute;
+  bottom: 0;
+  background: #76d9bf;
+  border-radius: 3px 3px 0 0;
+}
+.algoVisual small {
+  font-size: 8px;
+  color: #7185a2;
+  letter-spacing: 1.2px;
+}
+.algoRight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.algoNumbers {
+  display: flex;
+  gap: 9px;
+}
+.algoNumbers > div {
+  flex: 1;
+  border: 1px solid #34435d;
+  border-radius: 9px;
+  padding: 13px;
+  background: #111b2e;
+}
+.algoNumbers strong {
+  display: block;
+  font-size: 24px;
+  color: #69e5ba;
+}
+.algoNumbers > div:nth-child(2) strong {
+  color: #ffad7c;
+}
+.algoNumbers span {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #879ab4;
+}
+.algoLast {
+  font-size: 12px;
+  color: #68e3ba;
+}
+.algoLast.rejected {
+  color: #ffac7c;
+}
+.algoButtons {
+  display: flex;
+  gap: 7px;
+}
+.algoButtons button {
+  border: 1px solid #7267d8;
+  background: #7668e9;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.algoButtons button:first-child {
+  flex: 1;
+}
+.algoButtons button:last-child {
+  background: #283652;
+  border-color: #3d4e6c;
+}
+@media (max-width: 700px) {
+  .algoLayout {
+    grid-template-columns: 1fr;
+  }
+  .algoRight {
+    gap: 16px;
+  }
+}

@@ -76,14 +76,18 @@ func (r *RedisTokenBucket) Allow(ctx context.Context, client string) (Decision, 
 	defer cancel()
 	// A digest bounds key length and prevents special characters in user input.
 	digest := sha256.Sum256([]byte(client))
-	key := fmt.Sprintf("limitlab:bucket:%x", digest)
+	// A quota change starts a new key space. Old keys expire on their own.
+	key := fmt.Sprintf("limitlab:bucket:v1:%d:%g:%x", r.capacity, r.rate, digest)
 	start := time.Now()
 	result, err := r.script.Run(op, r.client, []string{key}, r.capacity, r.rate).Result()
 	r.operations.Add(1)
 	r.durationMicros.Add(uint64(time.Since(start).Microseconds()))
 	if err != nil {
 		r.errors.Add(1)
-		r.recordFailure()
+		// A caller cancellation is not evidence that Redis is unhealthy.
+		if ctx.Err() == nil {
+			r.recordFailure()
+		}
 		return Decision{}, err
 	}
 	r.mu.Lock()

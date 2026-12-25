@@ -80,6 +80,18 @@ func (a *API) Handler() http.Handler {
 				http.Error(w, "local demo only", http.StatusForbidden)
 				return
 			}
+			seconds := 5
+			if requested := r.URL.Query().Get("seconds"); requested != "" {
+				var err error
+				seconds, err = strconv.Atoi(requested)
+				if err != nil || seconds < 1 || seconds > 5 {
+					http.Error(w, "seconds must be 1..5", http.StatusBadRequest)
+					return
+				}
+			}
+			query := r.URL.Query()
+			query.Set("seconds", strconv.Itoa(seconds))
+			r.URL.RawQuery = query.Encode()
 			pprof.Profile(w, r)
 		})
 		mux.HandleFunc("GET /debug/pprof/heap", func(w http.ResponseWriter, r *http.Request) {

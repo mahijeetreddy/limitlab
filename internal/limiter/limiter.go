@@ -177,9 +177,11 @@ func (l *Local) slidingCounter(e *entry, now time.Time) Decision {
 	estimate := float64(e.count) + float64(e.previous)*(1-fraction)
 	if estimate+1 > float64(l.config.Capacity)+1e-9 {
 		wait := time.Duration(float64(w) * (1 - fraction))
-		if e.previous > 0 && e.count < l.config.Capacity {
+		if e.count >= l.config.Capacity {
+			wait += time.Duration(math.Ceil(float64(w) / float64(e.count)))
+		} else if e.previous > 0 {
 			needed := 1 - (float64(l.config.Capacity-e.count-1) / float64(e.previous))
-			wait = time.Duration(math.Max(1, (needed-fraction)*float64(w)))
+			wait = time.Duration(math.Ceil(math.Max(1, (needed-fraction)*float64(w))))
 		}
 		return reject(wait)
 	}

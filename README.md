@@ -2,7 +2,7 @@
 
 **A distributed rate limiting playground built with Go and Redis.** LimitLab pairs a real protected HTTP endpoint with an interactive React dashboard. Explore local algorithms, generate traffic, and compare independent in-memory budgets with a shared Redis token bucket.
 
-> Status: Go and frontend tests, Linux race detection, Redis integration, three-replica Compose, kind Kubernetes, failure demonstrations, and k6 load runs were verified locally. Remote CI awaits publication. See [PROGRESS.md](PROGRESS.md).
+> Status: Go and frontend tests, Linux race detection, Redis integration, three-replica Compose, kind Kubernetes, failure demonstrations, and k6 load runs were verified locally. The initial private GitHub Actions run passed. See [PROGRESS.md](PROGRESS.md).
 
 ![LimitLab live three-replica dashboard](docs/dashboard-distributed.png)
 
@@ -133,16 +133,16 @@ go test ./...
 go test -race ./...        # requires a C compiler on Windows; runs in Linux CI
 go vet ./...
 go test -run '^$' -bench BenchmarkTokenBucket -benchmem ./internal/limiter
-(cd web && npm ci && npm run lint && npm test && npm run build && npm run test:e2e)
+(cd web && npm ci && npm run format:check && npm run lint && npm test && npm run build && npm run test:e2e)
 docker compose config --quiet
 ```
 
-Set `REDIS_TEST_ADDR` (and optionally `REDIS_TEST_PASSWORD`) to run the cross-instance Redis integration test. Executed microbenchmark and k6 measurements are in [BENCHMARKS.md](BENCHMARKS.md). CI is configured for race detection, Redis integration, Go vet/format, frontend lint/component/end-to-end tests/build, and image builds; it has not run remotely. The screenshots above came from a passing Playwright test against the three-replica Compose deployment.
+Set `REDIS_TEST_ADDR` (and optionally `REDIS_TEST_PASSWORD`) to run the cross-instance Redis integration test. Executed microbenchmark and k6 measurements are in [BENCHMARKS.md](BENCHMARKS.md). CI covers race detection, Redis integration, Go vet/format, frontend formatting/lint/component/end-to-end tests/build, and image builds. The initial private GitHub Actions run passed; the current review fixes remain local. The screenshots above came from a passing Playwright test against the three-replica Compose deployment.
 
 ## Security and limitations
 
 - Demo controls must remain on a local-only deployment. There is no production authentication or multi-tenant identity layer.
-- A Redis outage uses a bounded operation timeout, a small circuit breaker, and the configured fail-open or fail-closed policy. It does not retry a quota mutation because a timed-out mutation may already have consumed a token.
+- A Redis outage uses a bounded operation timeout, a small circuit breaker, and the configured fail-open or fail-closed policy. Neither the Redis client nor the demo proxy retries a protected request after an uncertain quota mutation. A stopped backend can therefore cause a transient 502 before Nginx routes later requests to healthy replicas.
 - Only token bucket has a distributed implementation. Additional distributed algorithms, OpenTelemetry tracing, and production identity and authorization remain future work.
 - The module path matches GitHub owner `mahijeetreddy`. No license has been selected or applied.
 

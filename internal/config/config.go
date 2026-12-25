@@ -3,10 +3,11 @@ package config
 import (
 	"errors"
 	"fmt"
-	"github.com/mahijeetreddy/limitlab/internal/limiter"
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/mahijeetreddy/limitlab/internal/limiter"
 )
 
 type Config struct {

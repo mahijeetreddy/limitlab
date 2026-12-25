@@ -114,6 +114,71 @@ func TestClockRollbackDoesNotRefillTwice(t *testing.T) {
 		t.Fatal("rollback double-counted refill time")
 	}
 }
+
+func TestSlidingCounterRetryAfterCrossesWindowBoundary(t *testing.T) {
+	now := time.Unix(100, 0)
+	l, err := NewLocal(Config{Algorithm: SlidingCounter, Capacity: 2, Window: time.Second}, func() time.Time { return now })
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if d, err := l.Allow(context.Background(), "client"); err != nil || !d.Allowed {
+			t.Fatalf("initial request %d: %+v, %v", i, d, err)
+		}
+	}
+	d, err := l.Allow(context.Background(), "client")
+	if err != nil || d.Allowed || d.RetryAfter != 1500*time.Millisecond {
+		t.Fatalf("retry should include the next window's weighted count: %+v, %v", d, err)
+	}
+	now = now.Add(time.Second)
+	d, _ = l.Allow(context.Background(), "client")
+	if d.Allowed {
+		t.Fatal("request at the next window boundary should still be limited")
+	}
+	now = now.Add(500 * time.Millisecond)
+	d, _ = l.Allow(context.Background(), "client")
+	if !d.Allowed {
+		t.Fatal("request should be allowed after the advertised retry")
+	}
+}
+
+func TestSwitcherRejectsRedisQuotaMismatch(t *testing.T) {
+	redis := &RedisTokenBucket{capacity: 10, rate: 2}
+	original := Config{Algorithm: TokenBucket, Capacity: 10, Rate: 2}
+	s, err := NewSwitcher(original, "memory", redis)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := Config{Algorithm: TokenBucket, Capacity: 20, Rate: 2}
+	if err := s.Set(changed, "memory"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Set(changed, "redis"); err == nil {
+		t.Fatal("mismatched Redis quota was accepted")
+	}
+	if err := s.Set(original, "redis"); err != nil {
+		t.Fatalf("matching Redis quota was rejected: %v", err)
+	}
+}
+
+func TestConcurrentSwitcherConfiguration(t *testing.T) {
+	redis := &RedisTokenBucket{capacity: 10, rate: 2}
+	original := Config{Algorithm: TokenBucket, Capacity: 10, Rate: 2}
+	s, err := NewSwitcher(original, "memory", redis)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 50; i++ {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			_ = s.Set(Config{Algorithm: Fixed, Capacity: 20, Window: time.Second}, "memory")
+		}()
+		go func() { defer wg.Done(); _ = s.Set(original, "redis") }()
+	}
+	wg.Wait()
+}
 func TestCleanupWorkerStops(t *testing.T) {
 	l, _ := NewLocal(Config{Algorithm: TokenBucket, Capacity: 1, Rate: 1}, nil)
 	ctx, cancel := context.WithCancel(context.Background())

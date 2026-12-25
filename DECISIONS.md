@@ -23,3 +23,7 @@ The browser can change live local algorithm settings through an explicit demo en
 ## 2026-12-20 — Visual simulation labels
 
 The algorithm playground is an educational simulation. The traffic chart and HTTP status counters come from real requests. In the Compose configuration, topology nodes use each replica's readiness and request count; physical node placement and request animations remain illustrative. This distinction prevents a polished UI from implying measurements that were not made.
+
+## 2026-12-24 — Preserve one decision per protected request
+
+Nginx does not retry `/api/resource` or per-instance protected requests after an upstream error. The backend may have spent a token before the connection failed, so retrying could charge twice. This permits a transient 502 during replica failure; later requests can use healthy replicas. Redis keys include the quota parameters to prevent deployments with incompatible token-bucket settings from sharing state.

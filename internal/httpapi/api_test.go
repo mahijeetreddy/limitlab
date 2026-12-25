@@ -3,12 +3,13 @@ package httpapi
 import (
 	"context"
 	"errors"
-	"github.com/mahijeetreddy/limitlab/internal/limiter"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/mahijeetreddy/limitlab/internal/limiter"
 )
 
 type failedLimiter struct{}
@@ -68,6 +69,21 @@ func TestEventStream(t *testing.T) {
 	a.Handler().ServeHTTP(w, r)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "event: stats") {
 		t.Fatalf("stream: %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestDemoProfileDurationIsBounded(t *testing.T) {
+	l, _ := limiter.NewLocal(limiter.Config{Algorithm: limiter.TokenBucket, Capacity: 1, Rate: 1}, nil)
+	a := &API{Limiter: l, Demo: true}
+	h := a.Handler()
+	for _, path := range []string{"/debug/pprof/profile?seconds=0", "/debug/pprof/profile?seconds=6", "/debug/pprof/profile?seconds=invalid"} {
+		r := httptest.NewRequest(http.MethodGet, path, nil)
+		r.RemoteAddr = "127.0.0.1:1234"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("%s: got %d, want 400", path, w.Code)
+		}
 	}
 }
 

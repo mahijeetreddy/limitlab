@@ -35,18 +35,20 @@ func (s *Switcher) Set(c Config, backend string) error {
 	if backend != "memory" && backend != "redis" {
 		return errors.New("unknown backend")
 	}
-	if backend == "redis" && (s.redis == nil || c.Algorithm != TokenBucket) {
-		return errors.New("Redis demo requires a configured token bucket")
-	}
-	if backend == "redis" && s.config.Capacity != 0 && (s.config.Capacity != c.Capacity || s.config.Rate != c.Rate) {
-		return errors.New("Redis quota parameters require a service restart")
-	}
 	local, err := NewLocal(c, nil)
 	if err != nil {
 		return err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if backend == "redis" {
+		if s.redis == nil || c.Algorithm != TokenBucket {
+			return errors.New("Redis demo requires a configured token bucket")
+		}
+		if s.redis.capacity != c.Capacity || s.redis.rate != c.Rate {
+			return errors.New("Redis quota parameters require a service restart")
+		}
+	}
 	s.config = c
 	s.backend = backend
 	if backend == "redis" {
